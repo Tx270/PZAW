@@ -1,7 +1,17 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
+import React, { useState } from 'react';
 
-const initialGuests = [
+interface GuestProps {
+  id?: number;
+  name: string;
+  email: string;
+  phone: string;
+  ticketType: string;
+  removeGuest?: React.MouseEventHandler;
+}
+
+const initialGuests: GuestProps[] = [
   {
     id: 1,
     name: "Anna Kowalska",
@@ -25,7 +35,178 @@ const initialGuests = [
   },
 ];
 
+function GuestItem({ name, email, phone, ticketType, removeGuest }: GuestProps) {
+  return (
+    <article className="list-group-item px-0 py-3">
+
+      <div className="d-flex align-items-center gap-3">
+
+        <div className="guest-avatar">
+          {name.split(" ")[0][0] + name.split(" ")[1][0]}
+        </div>
+
+        <div className="flex-grow-1">
+          <div className="fw-semibold">
+            {name}
+          </div>
+          <div className="small text-secondary">
+            {email}
+          </div>
+          <div className="small text-secondary">
+            {phone}
+          </div>
+        </div>
+
+        <div className="text-end">
+          {ticketType == "standard" ? <span className="badge bg-primary"> Standard </span> : null}
+          {ticketType == "student" ? <span className="badge bg-success"> Student </span> : null}
+          {ticketType == "vip" ? <span className="badge bg-warning text-dark"> VIP </span> : null}
+          <div className="mt-2">
+            <button
+              className="btn btn-sm btn-outline-danger"
+              type="button"
+              onClick={removeGuest}
+            >
+              Usuń
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </article>
+  )
+}
+
+function GuestForm({ addGuest } : {addGuest: Function}) {
+  const [formData, setFormData] = useState<GuestProps>({
+    name: "",
+    email: "",
+    phone: "",
+    ticketType: ""
+  });
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    setFormData((prev) => ({
+      ...prev,
+      [event.target.name]: event.target.value,
+    }));
+  }
+
+  function handleSubmit(event: React.SubmitEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    // console.log(formData);
+    addGuest(formData);
+    // setFormData({
+    //   name: "",
+    //   email: "",
+    //   phone: "",
+    //   ticketType: ""
+    // });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+
+      <div className="mb-3">
+        <label className="form-label">
+          Imię i nazwisko
+        </label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          className="form-control is-invalid"
+          placeholder="Jan Kowalski"
+          value={formData.name}
+          onChange={handleChange}
+        />
+        <div className="invalid-feedback">
+          Podaj poprawne imię i nazwisko.
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <label className="form-label">
+          Adres email
+        </label>
+        <input
+          type="email"
+          id="email"
+          name='email'
+          className="form-control is-invalid"
+          placeholder="jan.kowalski@example.com"
+          value={formData.email}
+          onChange={handleChange}
+        />
+        <div className="invalid-feedback">
+          Podaj email w poprawnym formacie.
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <label className="form-label">
+          Numer telefonu
+        </label>
+        <input
+          type="tel"
+          id='phone'
+          name='phone'
+          className="form-control is-invalid"
+          placeholder="+48 679 029 123"
+          value={formData.phone}
+          onChange={handleChange}
+        />
+        <div className="invalid-feedback">
+          Podaj poprawny numer telefonu.
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <label className="form-label">
+          Rodzaj biletu
+        </label>
+        <select
+          name="ticketType"
+          id="ticketType"
+          className='form-select'
+          value={formData.ticketType}
+          onChange={handleChange}
+        >
+          <option value="standard">Standard</option>
+          <option value="student">Student</option>
+          <option value="vip">VIP</option>
+          <option value="premium">Premium</option>
+          <option value="speaker">Speaker</option>
+        </select>
+      </div>
+
+      <button
+        type="submit"
+        className="btn btn-primary w-100"
+      >
+        Dodaj uczestnika
+      </button>
+
+    </form>
+  )
+}
+
 function App() {
+  let arr = [0, 1, 2];
+  arr.concat()
+  const [guests, setGuests] = useState<GuestProps[]>(initialGuests);
+
+  function addGuest(guest: GuestProps) {
+    setGuests((prev) => (prev.concat(guest)));
+  }
+
+  function removeGuest(event: React.MouseEvent) {
+    console.log(guests);
+    console.log(event.target);
+  }
+
   return (
     <>
       {/* <!-- NAVBAR --> */}
@@ -35,7 +216,7 @@ function App() {
             Event Guest Manager
           </span>
           <span id="authorName" className="text-white-50">
-            NAZWISKO IMIĘ
+            ULATOWSKI TOMASZ
           </span>
         </div>
       </nav>
@@ -58,7 +239,7 @@ function App() {
                 Zarejestrowani uczestnicy
               </div>
               <div className="display-6 fw-bold">
-                3 <span className="fs-6 text-secondary">/ 10</span>
+                {guests.length} <span className="fs-6 text-secondary">/ 10</span>
               </div>
             </div>
           </div>
@@ -69,7 +250,7 @@ function App() {
                 Wolne miejsca
               </div>
               <div className="display-6 fw-bold text-success">
-                7
+                {10 - guests.length}
               </div>
             </div>
           </div>
@@ -95,34 +276,7 @@ function App() {
               <h2 className="h5 fw-bold mb-3">
                 Dodaj uczestnika
               </h2>
-
-              <form>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Imię i nazwisko
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control is-invalid"
-                    placeholder="Jan Kowalski"
-                  />
-                  <div className="invalid-feedback">
-                    Podaj poprawne imię i nazwisko.
-                  </div>
-                </div>
-
-
-                {/* TODO: Registration form */}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Dodaj uczestnika
-                </button>
-
-              </form>
+              {guests.length < 10 ? <GuestForm addGuest={addGuest}></GuestForm> : <span className='text-secondary'>Przepraszamy, wszystkie miejsca zostały już zajęte!</span>}
             </section>
           </div>
 
@@ -140,7 +294,7 @@ function App() {
                 </h2>
 
                 <span className="badge bg-primary">
-                  3 uczestników
+                  {guests.length} uczestników
                 </span>
 
               </div>
@@ -173,126 +327,9 @@ function App() {
 
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
-
-                {/* <!-- GUEST 1 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      AK
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Anna Kowalska
-                      </div>
-                      <div className="small text-secondary">
-                        anna@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        501123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-primary">
-                        Standard
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 2 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      JN
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Jan Nowak
-                      </div>
-                      <div className="small text-secondary">
-                        jan@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        602123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-warning text-dark">
-                        VIP
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 3 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      MW
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Maria Wiśniewska
-                      </div>
-                      <div className="small text-secondary">
-                        maria@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        603123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-success">
-                        Student
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
+                {guests.map((guest, index) => (
+                  <GuestItem key={index} removeGuest={removeGuest} {...guest} />
+                ))}
               </div>
 
 
